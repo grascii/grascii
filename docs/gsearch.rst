@@ -10,7 +10,7 @@ search the Grascii dictionary for potential translations.
 Usage
 *****
 
-.. object:: grascii search [-h] (-g GRASCII | -e REGEXP | -r REVERSE | -i) [-u {0,1,2}] [-s {match,start,contain,end}] [-a {discard,retain,strict}] [-p {discard,retain,strict}] [-j {discard,retain,strict}] [-n {best,all}] [-f] [-d DICTIONARIES] [--show-dictionary] [--no-sort]
+.. object:: grascii search [-h] (-g GRASCII | -e REGEXP | -r REVERSE | -i) [-u {0,1,2}] [-s {match,start,contain,end}] [-a {discard,retain,strict}] [-p {discard,retain,strict}] [-j {discard,retain,strict}] [-b] [-f] [-n {best,all}] [-d DICTIONARIES] [--show-dictionary] [--no-sort]
 
 .. option:: -h, --help
 
@@ -84,6 +84,20 @@ disjoiners in any location.
 
 ``strict``: Disjoiners in the input must appear in search results. Other disjoiners may not appear in the results.
 
+.. option:: -b, --respect-boundaries
+
+Do not match unblended strokes.
+
+By default, blended strokes may match unblended versions.
+Ex. ``TN`` may match ``TN``, ``DN``, ``T-N``, and ``D-N``.
+
+When enabled, blended strokes may only match blended versions.
+Ex. ``TN`` may match ``TN`` and ``DN`` but not ``T-N`` and ``D-N``.
+
+.. option:: -f, --fix-first
+
+Apply an uncertainty of 0 to the first stroke.
+
 .. option:: -n {best, all}, --interpretation {best, all}
 
 How to handle ambiguous Grascii strings.
@@ -91,10 +105,6 @@ How to handle ambiguous Grascii strings.
 ``best``: Only search using the :ref:`canonical interpretation <canonical-interpretation>`.
 
 ``all``: Search using all possible interpretations.
-
-.. option:: -f, --fix-first
-
-Apply an uncertainty of 0 to the first stroke.
 
 .. option:: -d <dictionary>, --dictionary <dictionary>
 
@@ -148,6 +158,8 @@ The Grascii search procedure is as follows:
 
    d. Insert characters between strokes to match possible disjoiners according
       to the disjoiner mode.
+
+   e. Insert characters between strokes to match possible boundaries.
 
 4. Determine the set of starting letters: the first alphabetic characters that
    may be matched by any constructed regexp.

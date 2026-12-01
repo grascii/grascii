@@ -53,3 +53,6 @@ ABTM Abutment
 SABTH Sabbath
 FBDN Forbidden
 SVLO Civil Law
+ND End
+N-T In It
+M-NG Among

@@ -132,7 +132,7 @@ Building
 Usage
 =====
 
-.. describe:: grascii dictionary build [-h] (-o OUTPUT | --no-output) [-c] [-p] [-w WORDS_FILE] [-n] [--no-dedup] [-v] [-q] infiles [infiles ...]
+.. describe:: grascii dictionary build [-h] (-o OUTPUT | --no-output) [-c] [--remove-boundaries] [-p] [-w WORDS_FILE] [-n] [--no-dedup] [-v] [-q] infiles [infiles ...]
 
 .. option:: <infiles>
 
@@ -153,6 +153,11 @@ Usage
 .. option:: -c, --clean
 
   Remove all files in the output directory before compiling.
+
+.. option:: --remove-boundaries
+
+  Remove boundary characters ("-") from Grascii Strings. Use this option to
+  build dictionaries for `grascii` versions <= 0.11.0.
 
 .. option:: -p, --parse
 

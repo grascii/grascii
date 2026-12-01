@@ -88,16 +88,22 @@ def build_argparser(argparser: argparse.ArgumentParser) -> None:
         help="how to handle disjoiners in grascii",
     )
     argparser.add_argument(
-        "-n",
-        "--interpretation",
-        choices=["best", "all"],
-        help="how to handle ambiguous grascii strings",
+        "-b",
+        "--respect-boundaries",
+        action="store_true",
+        help="do not match unblended strokes",
     )
     argparser.add_argument(
         "-f",
         "--fix-first",
         action="store_true",
         help="apply an uncertainty of 0 to the first token",
+    )
+    argparser.add_argument(
+        "-n",
+        "--interpretation",
+        choices=["best", "all"],
+        help="how to handle ambiguous grascii strings",
     )
     argparser.add_argument(
         "-d",

@@ -75,8 +75,14 @@ def match_to_gsequence(match: Match[str]) -> GrasciiSequence:
         i = len(group)
         while i >= 0 and group[i - 1] in grammar.ANNOTATION_CHARACTERS:
             i -= 1
-        if i > 0:
-            sequence.append(AnnotatedStroke(group[:i], set(group[i:])))
+        if i > 0 and group != grammar.BOUNDARY:
+            strokes = group[:i].split(grammar.BOUNDARY)
+            for j, stroke in enumerate(strokes):
+                sequence.append(
+                    AnnotatedStroke(
+                        stroke, set(group[i:]) if j == len(strokes) - 1 else set()
+                    )
+                )
         else:
             sequence.append(AnnotatedStroke(group, set()))
     return sequence
@@ -92,11 +98,20 @@ def gsequence_distance(seq1: GrasciiSequence, seq2: GrasciiSequence) -> int:
     """
 
     BASE_COST = 4
-    COSTS = {"~": 2, "|": 2, ".": 1, ",": 1, "(": 1, ")": 1, "_": 1}
+    COSTS = {
+        grammar.REVERSE: 2,
+        grammar.LOOP: 2,
+        grammar.MEDIUM_SOUND: 1,
+        grammar.LONG_SOUND: 1,
+        grammar.LEFT: 1,
+        grammar.RIGHT: 1,
+        grammar.WUNDERBAR: 1,
+    }
     ASP_COST = 1
     DIS_COST = BASE_COST
+    BOU_COST = BASE_COST
 
-    def compute_ins_del_cost(stroke: AnnotatedStroke) -> int:
+    def compute_ins_del_cost(stroke: AnnotatedStroke, is_deletion: bool) -> int:
         """Compute the insertion and deletion cost of a stroke and its
         annotations.
 
@@ -111,10 +126,30 @@ def gsequence_distance(seq1: GrasciiSequence, seq2: GrasciiSequence) -> int:
             cost += ASP_COST
         elif stroke.stroke == grammar.DISJOINER:
             cost += DIS_COST
+        elif stroke.stroke == grammar.BOUNDARY:
+            # penalize search results for not having a boundary that is in the
+            # user input but not vice-versa
+            return BOU_COST if is_deletion else 0
 
         assert cost > 0, stroke
         cost += sum(COSTS.get(annotation, 0) for annotation in stroke.annotations)
         return cost
+
+    def compute_ins_cost(stroke: AnnotatedStroke) -> int:
+        """Compute the insertion cost of a stroke and its annotations.
+
+        :param stroke: A stroke and its annotations for which to calculate its cost.
+        :returns: A cost of insertion.
+        """
+        return compute_ins_del_cost(stroke, is_deletion=False)
+
+    def compute_del_cost(stroke: AnnotatedStroke) -> int:
+        """Compute the deletion cost of a stroke and its annotations.
+
+        :param stroke: A stroke and its annotations for which to calculate its cost.
+        :returns: A cost of deletion.
+        """
+        return compute_ins_del_cost(stroke, is_deletion=True)
 
     def compute_sub_cost(stroke1: AnnotatedStroke, stroke2: AnnotatedStroke) -> int:
         """Compute the cost of substituting an annotated stroke with another one.
@@ -132,7 +167,7 @@ def gsequence_distance(seq1: GrasciiSequence, seq2: GrasciiSequence) -> int:
             return cost
         if stroke1.stroke == stroke2.stroke:
             return 0
-        return max(compute_ins_del_cost(stroke1), compute_ins_del_cost(stroke2))
+        return max(compute_del_cost(stroke1), compute_ins_cost(stroke2))
 
     def get_distance(stroke1: str, stroke2: str) -> int:
         """Calculate the distance between two strokes in a similarity graph.
@@ -157,15 +192,15 @@ def gsequence_distance(seq1: GrasciiSequence, seq2: GrasciiSequence) -> int:
 
     vec0 = [0]
     for stroke in seq2:
-        vec0.append(vec0[-1] + compute_ins_del_cost(stroke))
+        vec0.append(vec0[-1] + compute_ins_cost(stroke))
     vec1 = [0 for _ in range(len(seq2) + 1)]
 
     for stroke1 in seq1:
-        vec1[0] = vec0[0] + compute_ins_del_cost(stroke1)
+        vec1[0] = vec0[0] + compute_del_cost(stroke1)
 
         for j, stroke2 in enumerate(seq2):
-            del_cost = vec0[j + 1] + compute_ins_del_cost(stroke1)
-            ins_cost = vec1[j] + compute_ins_del_cost(stroke2)
+            del_cost = vec0[j + 1] + compute_del_cost(stroke1)
+            ins_cost = vec1[j] + compute_ins_cost(stroke2)
             sub_cost = vec0[j] + compute_sub_cost(stroke1, stroke2)
             vec1[j + 1] = min(del_cost, ins_cost, sub_cost)
 

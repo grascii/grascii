@@ -69,6 +69,11 @@ def build_argparser(argparser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="clean the output directory before building",
     )
+    output_group.add_argument(
+        "--remove-boundaries",
+        action="store_true",
+        help="remove boundary characters from grascii strings",
+    )
     validation_group = argparser.add_argument_group("validation")
     validation_group.add_argument(
         "-p",
@@ -318,7 +323,7 @@ class BuildSummary:
         return "\n".join(builder)
 
 
-DEFAULT_PIPELINE: list[PipelineFunc] = [remove_boundaries, standardize_case]
+DEFAULT_PIPELINE: list[PipelineFunc] = [standardize_case]
 """The default pipeline used for dictionary builds."""
 
 
@@ -487,6 +492,8 @@ def cli_build(args: argparse.Namespace) -> int:
 
     pipeline: list[PipelineFunc] = []
     pipeline.extend(DEFAULT_PIPELINE)
+    if args.remove_boundaries:
+        pipeline.append(remove_boundaries)
     if args.words_file:
         pipeline.append(create_spell_check(args.words_file))
     if args.parse:

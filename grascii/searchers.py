@@ -129,6 +129,9 @@ class GrasciiSearchOptions(TypedDict, total=False):
     disjoiner_mode: regen.Strictness
     """How to handle annotations in the search."""
 
+    respect_boundaries: bool
+    """Do not match unblended strokes."""
+
     fix_first: bool
     """Apply an uncertainty of 0 to the first token."""
 
@@ -182,6 +185,7 @@ class GrasciiSearcher(Searcher[Interpretation]):
             self.disjoiner_mode = regen.Strictness(
                 defaults.DEFAULTS["Search"]["DisjoinerMode"]
             )
+        self.respect_boundaries = kwargs.get("respect_boundaries", False)
         self.fix_first = kwargs.get("fix_first", False)
         self.interpretation_mode = kwargs.get(
             "interpretation", defaults.SEARCH["Interpretation"]
@@ -198,7 +202,7 @@ class GrasciiSearcher(Searcher[Interpretation]):
         grascii = grascii.upper()
         self._extract_search_args(**kwargs)
 
-        interpretations = self._parser.interpret(grascii)
+        interpretations = self._parser.interpret(grascii, preserve_boundaries=True)
 
         builder = regen.RegexBuilder(
             uncertainty=self.uncertainty,
@@ -206,6 +210,7 @@ class GrasciiSearcher(Searcher[Interpretation]):
             aspirate_mode=self.aspirate_mode,
             annotation_mode=self.annotation_mode,
             disjoiner_mode=self.disjoiner_mode,
+            respect_boundaries=self.respect_boundaries,
             fix_first=self.fix_first,
         )
 

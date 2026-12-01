@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- `--respect-boundaries` option for `grascii search`
+- `--remove-boundaries` option for `grascii dictionary build`
+
+### Changed
+
+- Grascii Search handles boundaries ("-") in dictionary entries
+- Dictionary builds no longer remove boundaries by default
+
 ## 0.11.0 - 2026-11-14
 
 ### Added

@@ -91,6 +91,21 @@ class TestGrasciiSearcher(unittest.TestCase):
         with self.assertRaises(DictionaryNotFound):
             GrasciiSearcher(dictionaries=[":should-not-exist"])
 
+    def test_respect_boundaries(self):
+        searcher = GrasciiSearcher(dictionaries=[output_dir])
+        result_count = len(searcher.sorted_search(grascii="ND"))
+        self.assertEqual(result_count, 2)
+        result_count = len(
+            searcher.sorted_search(grascii="ND", respect_boundaries=True)
+        )
+        self.assertEqual(result_count, 1)
+        result_count = len(searcher.sorted_search(grascii="MNG"))
+        self.assertEqual(result_count, 1)
+        result_count = len(
+            searcher.sorted_search(grascii="MNG", respect_boundaries=True)
+        )
+        self.assertEqual(result_count, 0)
+
 
 class TestSortedGrasciiSearches(unittest.TestCase):
     def test_shorter_grascii_first(self):
@@ -201,6 +216,29 @@ class TestSortedGrasciiSearches(unittest.TestCase):
                 "MSKRA&'NT",
                 "RAND",
                 "TOLRANT",
+            ],
+        )
+
+    def test_boundaries(self):
+        searcher = GrasciiSearcher(dictionaries=[sorted_output_dir])
+        results = searcher.sorted_search(
+            grascii="TN",
+        )
+        self.assertListEqual(
+            [r.entry.grascii for r in results],
+            [
+                "TN",
+                "T-N",
+            ],
+        )
+        results = searcher.sorted_search(
+            grascii="T-N",
+        )
+        self.assertListEqual(
+            [r.entry.grascii for r in results],
+            [
+                "T-N",
+                "TN",
             ],
         )
 

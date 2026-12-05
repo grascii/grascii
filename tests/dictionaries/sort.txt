@@ -38,3 +38,6 @@ POENANSE Poignancy
 TOLRANT Tolerant
 MSKRA&'NT Miscreant
 RAND Rained
+
+TN Ten
+T-N Town

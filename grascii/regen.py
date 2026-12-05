@@ -46,22 +46,25 @@ class RegexBuilder:
     :param annotation_mode: How to handle annotations in the search.
     :param aspirate_mode: How to handle annotations in the search.
     :param disjoiner_mode: How to handle annotations in the search.
+    :param respect_boundaries: Do not match unblended strokes.
     :param fix_first: Apply an uncertainty of 0 to the first token.
     :type uncertainty: int: 0, 1, or 2
     :type search_mode: str: one of regen.SearchMode values
     :type annotation_mode: one of regen.Strictness values
     :type aspirate_mode: one of regen.Strictness values
     :type disjoiner_mode: one of regen.Strictness values
+    :type respect_boundaries: bool
     :type fix_first: bool
     """
 
     def __init__(self, **kwargs):
         self.uncertainty = kwargs.get("uncertainty", 0)
         self.search_mode = kwargs.get("search_mode", SearchMode.MATCH)
-        self.fix_first = kwargs.get("fix_first", False)
         self.annotation_mode = kwargs.get("annotation_mode", Strictness.LOW)
         self.aspirate_mode = kwargs.get("aspirate_mode", Strictness.LOW)
         self.disjoiner_mode = kwargs.get("disjoiner_mode", Strictness.HIGH)
+        self.respect_boundaries = kwargs.get("respect_boundaries", False)
+        self.fix_first = kwargs.get("fix_first", False)
 
     def make_annotation_regex(self, stroke: str, annotations: Iterable[str]) -> str:
         """Create a regular expression that matches the stroke with
@@ -128,7 +131,12 @@ class RegexBuilder:
         flattened = []
         for group in similars:
             for token in group:
-                flattened.append(self.make_annotation_regex(token, annotations))
+                stroke = (
+                    token
+                    if self.respect_boundaries
+                    else f"{re.escape(grammar.BOUNDARY)}?".join(c for c in token)
+                )
+                flattened.append(self.make_annotation_regex(stroke, annotations))
 
         return "(" + "|".join(flattened) + ")"
 
@@ -141,10 +149,11 @@ class RegexBuilder:
         :returns: A regular expression.
         """
 
-        # aspirate and disjoiner are put in a regex group so they can be
+        # aspirate, disjoiner, and boundary are put in a regex group so they can be
         # compared later for calculating match metrics
         aspirate = "(" + re.escape(grammar.ASPIRATE) + ")"
         disjoiner = "(" + re.escape(grammar.DISJOINER) + ")"
+        boundary = "(" + re.escape(grammar.BOUNDARY) + ")"
 
         disjoiner_count = 0
 
@@ -205,6 +214,11 @@ class RegexBuilder:
                 i += 1
                 continue
 
+            if token == grammar.BOUNDARY:
+                # boundaries are always optional
+                i += 1
+                continue
+
             uncertainty = self.uncertainty if found_first or not self.fix_first else 0
             if token in grammar.STROKES:
                 last_character = builder[-1]
@@ -223,6 +237,9 @@ class RegexBuilder:
                         # match optional aspirate
                         builder.append(aspirate)
                         builder.append("?")
+                    # match optional boundary
+                    builder.append(boundary)
+                    builder.append("?")
                 found_first = True
 
                 if token in grammar.ANNOTATIONS:

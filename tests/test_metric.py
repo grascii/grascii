@@ -15,6 +15,7 @@ class TestStandard(unittest.TestCase):
         loop = interpretation_to_gsequence(["A", ["|"], "B"])
         reverse = interpretation_to_gsequence(["A", ["~"], "B"])
         disjoiner = interpretation_to_gsequence(["A", "^", "B"])
+        boundary = interpretation_to_gsequence(["A", "-", "B"])
         uncertainty_one = interpretation_to_gsequence(["A", "P"])
         uncertainty_two = interpretation_to_gsequence(["A", "S"])
         insert_one = interpretation_to_gsequence(["A", "K", "B"])
@@ -42,6 +43,10 @@ class TestStandard(unittest.TestCase):
         self.assertGreaterEqual(
             gsequence_distance(uncertainty_one, base),
             gsequence_distance(disjoiner, base),
+        )
+        self.assertGreaterEqual(
+            gsequence_distance(uncertainty_one, base),
+            gsequence_distance(boundary, base),
         )
         self.assertGreater(
             gsequence_distance(uncertainty_two, base),
@@ -76,6 +81,7 @@ class TestStandard(unittest.TestCase):
         loop = interpretation_to_gsequence(["A", ["|"], "B"])
         reverse = interpretation_to_gsequence(["A", ["~"], "B"])
         disjoiner = interpretation_to_gsequence(["A", "^", "B"])
+        boundary = interpretation_to_gsequence(["A", "-", "B"])
         uncertainty_one = interpretation_to_gsequence(["A", "P"])
         uncertainty_two = interpretation_to_gsequence(["A", "S"])
         self.assertEqual(gsequence_distance(aspirate, aspirate), 0)
@@ -85,6 +91,7 @@ class TestStandard(unittest.TestCase):
         self.assertEqual(gsequence_distance(loop, loop), 0)
         self.assertEqual(gsequence_distance(reverse, reverse), 0)
         self.assertEqual(gsequence_distance(disjoiner, disjoiner), 0)
+        self.assertEqual(gsequence_distance(boundary, boundary), 0)
         self.assertEqual(gsequence_distance(uncertainty_one, uncertainty_one), 0)
         self.assertEqual(gsequence_distance(uncertainty_two, uncertainty_two), 0)
 
@@ -130,6 +137,14 @@ class TestStandard(unittest.TestCase):
             gsequence_distance(uncertainty_two, disjoiner),
         )
 
+    def test_assymmetry(self):
+        base = interpretation_to_gsequence(["A", "B"])
+        boundary = interpretation_to_gsequence(["A", "-", "B"])
+        self.assertLess(
+            gsequence_distance(base, boundary),
+            gsequence_distance(boundary, base),
+        )
+
     def test_triangle_inequality(self):
         base = interpretation_to_gsequence(["A", "B"])
         aspirate = interpretation_to_gsequence(["'", "A", "B"])
@@ -139,6 +154,7 @@ class TestStandard(unittest.TestCase):
         loop = interpretation_to_gsequence(["A", ["|"], "B"])
         reverse = interpretation_to_gsequence(["A", ["~"], "B"])
         disjoiner = interpretation_to_gsequence(["A", "^", "B"])
+        boundary = interpretation_to_gsequence(["A", "-", "B"])
         uncertainty_one = interpretation_to_gsequence(["A", "P"])
         uncertainty_two = interpretation_to_gsequence(["A", "S"])
         self.assertGreaterEqual(
@@ -159,6 +175,11 @@ class TestStandard(unittest.TestCase):
             gsequence_distance(disjoiner, base)
             + gsequence_distance(base, uncertainty_two),
             gsequence_distance(disjoiner, uncertainty_two),
+        )
+        self.assertGreaterEqual(
+            gsequence_distance(long_sound, boundary)
+            + gsequence_distance(boundary, loop),
+            gsequence_distance(long_sound, loop),
         )
 
     def test_direction(self):

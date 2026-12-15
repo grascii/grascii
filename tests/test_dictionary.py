@@ -14,6 +14,7 @@ from grascii.dictionary.build import (
 )
 from grascii.dictionary.common import (
     DictionaryAlreadyExists,
+    DictionaryNameInvalid,
     DictionaryNotFound,
     get_dictionary_installed_name,
     get_dictionary_path_name,
@@ -335,6 +336,12 @@ class TestInstall:
             )
             == ":preanniversary"
         )
+
+    def test_invalid_name(self, tmp_dict_path, tmp_build_path):
+        with pytest.raises(DictionaryNameInvalid):
+            install_dictionary(tmp_build_path, tmp_dict_path, name=str(Path("a", "b")))
+        with pytest.raises(DictionaryNameInvalid):
+            uninstall_dictionary(str(Path("..", "dictionaries")), tmp_dict_path)
 
 
 class TestCommon:

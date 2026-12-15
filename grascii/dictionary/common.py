@@ -26,6 +26,11 @@ class DictionaryNotFound(DictionaryException):
         self.name = name
 
 
+class DictionaryNameInvalid(DictionaryException):
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+
 def get_dictionary_installed_name(name: str) -> str:
     """Get the installed name of a dictionary.
 

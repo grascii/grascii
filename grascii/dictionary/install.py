@@ -8,6 +8,7 @@ from shutil import copy
 from grascii.dictionary.common import (
     INSTALLATION_DIR,
     DictionaryAlreadyExists,
+    DictionaryNameInvalid,
     get_dictionary_installed_name,
     get_dictionary_path_name,
 )
@@ -58,6 +59,8 @@ def install_dictionary(
     """
     name = dictionary.name if name is None else get_dictionary_path_name(name)
     destination = install_dir / name
+    if install_dir.resolve() != destination.resolve().parent:
+        raise DictionaryNameInvalid(name)
     installed_name = get_dictionary_installed_name(destination.name)
     if installed_name in get_built_ins() and not force:
         raise DictionaryAlreadyExists(name, is_built_in=True)
@@ -80,6 +83,10 @@ def cli_install(args: argparse.Namespace) -> int:
         name = install_dictionary(
             args.dictionary, INSTALLATION_DIR, args.name, args.force
         )
+    except DictionaryNameInvalid as e:
+        print(e.name, "is not a valid dictionary name", file=sys.stderr)
+        print("Provide a different name with --name.", file=sys.stderr)
+        return 1
     except DictionaryAlreadyExists as e:
         if e.is_built_in:
             print(e.name, "is the name of a built-in dictionary.", file=sys.stderr)

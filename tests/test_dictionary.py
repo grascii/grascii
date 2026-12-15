@@ -311,8 +311,14 @@ class TestInstall:
         assert len(get_installed()) == 0
         assert install_dictionary(tmp_build_path, tmp_dict_path) == ":search"
         assert len(get_installed()) == 1
-        with pytest.raises(DictionaryAlreadyExists):
+        with pytest.raises(DictionaryAlreadyExists, check=lambda e: not e.is_built_in):
             install_dictionary(tmp_build_path, tmp_dict_path)
+
+    def test_install_builtin(self, tmp_dict_path, tmp_build_path):
+        assert len(get_installed()) == 0
+        with pytest.raises(DictionaryAlreadyExists, check=lambda e: e.is_built_in):
+            install_dictionary(tmp_build_path, tmp_dict_path, "preanniversary")
+        assert len(get_installed()) == 0
 
     def test_install_force(self, tmp_dict_path, tmp_build_path):
         assert len(get_installed()) == 0
@@ -322,6 +328,12 @@ class TestInstall:
             install_dictionary(tmp_build_path, tmp_dict_path)
         assert (
             install_dictionary(tmp_build_path, tmp_dict_path, force=True) == ":search"
+        )
+        assert (
+            install_dictionary(
+                tmp_build_path, tmp_dict_path, "preanniversary", force=True
+            )
+            == ":preanniversary"
         )
 
 

@@ -14,6 +14,11 @@
 - Dictionary listing and installing warns when an installed dictionary has the
   same name as a built-in dictionary
 
+### Fixed
+
+- Dictionary install and uninstall reject names that lead to operations on
+  unexpected file locations
+
 ## 0.11.0 - 2026-11-14
 
 ### Added

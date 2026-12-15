@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from grascii.dictionary.common import (
     INSTALLATION_DIR,
+    DictionaryNameInvalid,
     DictionaryNotFound,
     get_dictionary_path_name,
 )
@@ -39,6 +40,8 @@ def uninstall_dictionary(name: str, install_dir: Path, force: bool = False) -> N
 
     """
     dictionary_path = install_dir / get_dictionary_path_name(name)
+    if install_dir.resolve() != dictionary_path.resolve().parent:
+        raise DictionaryNameInvalid(name)
     if not dictionary_path.exists():
         raise DictionaryNotFound(get_dictionary_path_name(name))
     if force:
@@ -57,6 +60,9 @@ def cli_uninstall(args: argparse.Namespace) -> int:
     """
     try:
         uninstall_dictionary(args.name, INSTALLATION_DIR, force=args.force)
+    except DictionaryNameInvalid:
+        print(args.name, "is not a valid dictionary name.", file=sys.stderr)
+        return 1
     except DictionaryNotFound:
         print(args.name, "does not exist.", file=sys.stderr)
         return 1

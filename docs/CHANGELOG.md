@@ -11,6 +11,8 @@
 
 - Grascii Search handles boundaries ("-") in dictionary entries
 - Dictionary builds no longer remove boundaries by default
+- Dictionary listing and installing warns when an installed dictionary has the
+  same name as a built-in dictionary
 
 ## 0.11.0 - 2026-11-14
 

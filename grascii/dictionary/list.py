@@ -46,14 +46,26 @@ def cli_list(args: argparse.Namespace) -> int:
     :returns: A CLI exit code
     """
     print("Built-in Dictionaries:")
+    built_ins = get_built_ins()
     for built_in in get_built_ins():
         print(built_in)
     print()
 
+    shadow = False
     print("Installed Dictionaries:")
     for installed in get_installed():
-        print(installed)
+        if installed in built_ins:
+            print(installed, "(!)")
+            shadow = True
+        else:
+            print(installed)
 
+    if shadow:
+        print()
+        print(
+            "(!)",
+            "Installed dictionaries with the same name as a built-in dictionary are unusable.",
+        )
     return 0
 
 

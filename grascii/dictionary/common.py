@@ -16,8 +16,9 @@ class DictionaryException(Exception):
 
 
 class DictionaryAlreadyExists(DictionaryException):
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, is_built_in=False) -> None:
         self.name = name
+        self.is_built_in = is_built_in
 
 
 class DictionaryNotFound(DictionaryException):

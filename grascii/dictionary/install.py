@@ -11,6 +11,7 @@ from grascii.dictionary.common import (
     get_dictionary_installed_name,
     get_dictionary_path_name,
 )
+from grascii.dictionary.list import get_built_ins
 
 description = "Install a Grascii Dictionary"
 
@@ -57,13 +58,16 @@ def install_dictionary(
     """
     name = dictionary.name if name is None else get_dictionary_path_name(name)
     destination = install_dir / name
+    installed_name = get_dictionary_installed_name(destination.name)
+    if installed_name in get_built_ins() and not force:
+        raise DictionaryAlreadyExists(name, is_built_in=True)
     if destination.exists() and not force:
         raise DictionaryAlreadyExists(name)
     destination.mkdir(parents=True, exist_ok=True)
     files = dictionary.glob("[A-Z]")
     for f in files:
         copy(f, destination)
-    return get_dictionary_installed_name(name)
+    return installed_name
 
 
 def cli_install(args: argparse.Namespace) -> int:
@@ -77,9 +81,20 @@ def cli_install(args: argparse.Namespace) -> int:
             args.dictionary, INSTALLATION_DIR, args.name, args.force
         )
     except DictionaryAlreadyExists as e:
-        print("A dictionary named", e.name, "already exists.", file=sys.stderr)
-        print("Provide a different name with --name.", file=sys.stderr)
-        print("If you would like to overwrite it, run with --force.", file=sys.stderr)
+        if e.is_built_in:
+            print(e.name, "is the name of a built-in dictionary.", file=sys.stderr)
+            print("Provide a different name with --name.", file=sys.stderr)
+            print(
+                "If you would like to install anyway as an unusable dictionary,",
+                "run with --force.",
+                file=sys.stderr,
+            )
+        else:
+            print("A dictionary named", e.name, "already exists.", file=sys.stderr)
+            print("Provide a different name with --name.", file=sys.stderr)
+            print(
+                "If you would like to overwrite it, run with --force.", file=sys.stderr
+            )
         return 1
     else:
         print("Successfully installed", args.dictionary, "as", name)
